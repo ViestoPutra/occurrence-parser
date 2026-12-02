@@ -1,0 +1,10 @@
+# Runtime dependencies for the web app and the Vercel functions.
+#
+# The parser core, the HTTP API and the Gemini client use only the Python
+# standard library, so there is nothing to install here.  Keeping this file
+# dependency-free is what makes the Vercel deployment fast and small.
+#
+# Optional tools for local development (PDF conversion, tests) live in
+# requirements-dev.txt:
+#
+#     pip install -r requirements-dev.txt

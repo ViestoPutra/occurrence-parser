@@ -1,0 +1,20 @@
+{
+  "hulcr": {
+    "adapter": "hulcr",
+    "variant": null,
+    "source": "data/hasil convert md/Hulcr & Cognato 2013 -Xyleborini of New Guinea, a taxonomic Monograph- PROOFS.md",
+    "rows": 766
+  },
+  "pfeiffer_appendix": {
+    "adapter": "pfeiffer",
+    "variant": "appendix",
+    "source": "pythonOnly/pfeiffer/paper.md",
+    "rows": 779
+  },
+  "proszynski": {
+    "adapter": "proszynski",
+    "variant": null,
+    "source": "pythonOnly/proszynki/paper.md",
+    "rows": 61
+  }
+}

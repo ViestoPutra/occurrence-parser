@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Occurrence Parser — Darwin Core</title>
+  <meta name="description" content="Ubah paper taksonomi menjadi tabel occurrence Darwin Core 29 kolom. Parser deterministik dengan opsi Gemini (Google AI Studio).">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://generativelanguage.googleapis.com https://cdn.jsdelivr.net https://*.vercel.app; worker-src 'self' blob: https://cdn.jsdelivr.net; font-src 'self';">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8102e'/%3E%3Cpath d='M18 44V20h6l8 13 8-13h6v24h-6V31l-8 12-8-12v13z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-rule" aria-hidden="true"></span>
+      <div class="brand-text">
+        <h1>Occurrence Parser</h1>
+        <p>Paper taksonomi → Darwin Core 29 kolom</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="serverBadge" class="badge badge-muted" title="Status API">Memeriksa…</span>
+      <button id="btnHelp" class="btn btn-ghost" type="button">Panduan</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="Pengaturan">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">1</span><h2>Sumber teks</h2></div>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Jenis sumber">
+          <button type="button" role="tab" data-source="sample" aria-selected="true">Contoh</button>
+          <button type="button" role="tab" data-source="file" aria-selected="false">Unggah</button>
+          <button type="button" role="tab" data-source="text" aria-selected="false">Tempel</button>
+        </div>
+
+        <div id="panel-sample" class="panel">
+          <label class="field">
+            <span>Paper contoh</span>
+            <select id="sampleSelect"></select>
+          </label>
+          <p id="sampleInfo" class="hint"></p>
+        </div>
+
+        <div id="panel-file" class="panel" hidden>
+          <div id="dropZone" class="dropzone" tabindex="0" role="button">
+            <strong>Letakkan PDF, .md, atau .txt</strong>
+            <span>atau klik untuk memilih file</span>
+            <input id="fileInput" type="file" accept=".pdf,.md,.markdown,.txt" hidden>
+          </div>
+          <p id="fileMeta" class="hint"></p>
+        </div>
+
+        <div id="panel-text" class="panel" hidden>
+          <label class="field">
+            <span>Teks paper</span>
+            <textarea id="sourceText" rows="8" placeholder="Tempel Markdown atau teks hasil konversi PDF…"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">2</span><h2>Parser</h2></div>
+        </div>
+        <label class="field">
+          <span>Adapter</span>
+          <select id="adapterSelect"></select>
+        </label>
+        <label class="field" id="variantField" hidden>
+          <span>Varian</span>
+          <select id="variantSelect"></select>
+        </label>
+        <label class="switch">
+          <input id="cleanToggle" type="checkbox" checked>
+          <span>Bersihkan teks (de-hyphenation, NFKC)</span>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">3</span><h2>AI · Gemini</h2></div>
+          <span class="tag">opsional</span>
+        </div>
+        <label class="field">
+          <span>Mode</span>
+          <select id="llmMode">
+            <option value="off">Mati — deterministik saja</option>
+            <option value="fallback">Fallback — AI hanya jika 0 baris</option>
+            <option value="only">AI saja — Gemini memparsing</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>API key Google AI Studio</span>
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        </label>
+        <div class="inline-row">
+          <label class="switch switch-tight">
+            <input id="rememberKey" type="checkbox">
+            <span>Ingat di perangkat ini</span>
+          </label>
+          <a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Ambil key</a>
+        </div>
+        <div class="field">
+          <span>Model</span>
+          <div class="select-action">
+            <div class="select-shell">
+              <select id="modelSelect" aria-label="Model Gemini"></select>
+            </div>
+            <button id="btnRefreshModels" class="btn btn-icon" type="button" title="Muat ulang daftar model" aria-label="Muat ulang daftar model">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.6-6.4"></path>
+                <path d="M21 3v6h-6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="inline-row">
+          <button id="btnTestKey" class="btn btn-ghost btn-sm" type="button">Tes koneksi</button>
+        </div>
+        <p id="llmStatus" class="hint status-line" role="status"></p>
+      </section>
+
+      <div class="runbar">
+        <button id="btnRun" class="btn btn-primary" type="button">Parse paper</button>
+        <button id="btnCancel" class="btn btn-danger" type="button" hidden>Batal</button>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <div class="progress-bar"><span id="progressFill"></span></div>
+        <p id="progressText" class="hint"></p>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div id="errorBanner" class="banner banner-error" hidden></div>
+
+      <section id="emptyState" class="empty">
+        <h2>Mulai dari paper contoh</h2>
+        <p>
+          Tiga paper uji sudah disertakan. Mode deterministik harus menghasilkan
+          <strong>779</strong>, <strong>766</strong>, dan <strong>61</strong> baris —
+          angka yang sama dengan parser legacy di folder <code>pythonOnly/</code>.
+        </p>
+        <div class="empty-grid">
+          <div><span class="num">779</span><span>Pfeiffer — Formicidae</span></div>
+          <div><span class="num">766</span><span>Hulcr — Xyleborini</span></div>
+          <div><span class="num">61</span><span>Prószyński — Salticidae</span></div>
+        </div>
+        <p class="hint">
+          Mode AI memakai API key Gemini milik Anda dan hanya mengirim potongan
+          teks paper, bukan file utuh.
+        </p>
+      </section>
+
+      <section id="resultArea" class="result" hidden>
+        <div class="result-head">
+          <div>
+            <h2 id="resultTitle">Hasil</h2>
+            <p id="resultMeta" class="hint"></p>
+          </div>
+          <span id="expectedBadge" class="badge" hidden></span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Baris</span><strong id="statRows">0</strong></div>
+          <div class="stat"><span class="stat-label">Ber-flag</span><strong id="statFlagged">0</strong></div>
+          <div class="stat"><span class="stat-label">Jenis flag</span><strong id="statFlags">0</strong></div>
+          <div class="stat"><span class="stat-label">Adapter</span><strong id="statAdapter">—</strong></div>
+          <div class="stat"><span class="stat-label">Waktu</span><strong id="statTime">—</strong></div>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="table" aria-selected="true">Tabel</button>
+          <button type="button" role="tab" data-tab="warnings" aria-selected="false">Peringatan <span id="warnCount" class="pill">0</span></button>
+          <button type="button" role="tab" data-tab="source" aria-selected="false">Teks sumber</button>
+          <button type="button" role="tab" data-tab="diagnostics" aria-selected="false">Diagnostik</button>
+        </div>
+
+        <div id="tab-table" class="tab-panel">
+          <div class="toolbar">
+            <input id="searchInput" type="search" placeholder="Cari nama, lokalitas, kolektor…" aria-label="Cari">
+            <label class="switch switch-tight">
+              <input id="flaggedOnly" type="checkbox">
+              <span>Hanya ber-flag</span>
+            </label>
+            <select id="flagFilter" aria-label="Filter flag">
+              <option value="">Semua flag</option>
+            </select>
+            <select id="pageSize" aria-label="Baris per halaman">
+              <option value="50">50 / halaman</option>
+              <option value="100" selected>100 / halaman</option>
+              <option value="250">250 / halaman</option>
+              <option value="500">500 / halaman</option>
+            </select>
+            <div class="toolbar-spacer"></div>
+            <button id="exportCsv" class="btn btn-sm" type="button">CSV</button>
+            <button id="exportJson" class="btn btn-sm" type="button">JSON</button>
+            <button id="exportMd" class="btn btn-sm" type="button">Markdown</button>
+            <button id="copyTsv" class="btn btn-sm" type="button">Salin</button>
+          </div>
+          <p class="hint">Klik dua kali pada sel untuk mengedit. Perubahan langsung dipakai saat ekspor.</p>
+          <div class="table-wrap">
+            <table id="dataTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <button id="prevPage" class="btn btn-sm" type="button">← Sebelumnya</button>
+            <span id="pageInfo" class="hint"></span>
+            <button id="nextPage" class="btn btn-sm" type="button">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div id="tab-warnings" class="tab-panel" hidden>
+          <ul id="warningsList" class="warnings"></ul>
+        </div>
+
+        <div id="tab-source" class="tab-panel" hidden>
+          <p class="hint">Teks yang benar-benar diparse (maksimal 200.000 karakter ditampilkan).</p>
+          <pre id="sourcePreview" class="source-preview"></pre>
+        </div>
+
+        <div id="tab-diagnostics" class="tab-panel" hidden>
+          <h3>Skor deteksi adapter</h3>
+          <div id="detectionList" class="detection"></div>
+          <h3>Log AI</h3>
+          <div id="llmLog" class="llm-log"></div>
+          <h3>Metadata</h3>
+          <dl id="metaList" class="meta"></dl>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <span>Occurrence Parser · Darwin Core 29 kolom</span>
+    <span>Parser deterministik + Gemini opsional. Teks hanya dikirim ke Google bila mode AI aktif.</span>
+  </footer>
+
+  <dialog id="helpDialog" class="dialog">
+    <form method="dialog">
+      <div class="dialog-head">
+        <h2>Panduan singkat</h2>
+        <button class="btn btn-ghost btn-sm" value="close">Tutup</button>
+      </div>
+      <div class="dialog-body">
+        <h3>Dua jalur parsing</h3>
+        <p>
+          <strong>Deterministik</strong> menjalankan adapter Python asli dari
+          <code>pythonOnly/</code>. Ini jalur utama dan satu-satunya yang
+          direproduksi sebagai baseline (779 / 766 / 61).
+        </p>
+        <p>
+          <strong>Gemini</strong> dipakai hanya jika Anda mengaktifkannya. Pada
+          mode <em>Fallback</em>, AI dipanggil ketika parser Python menghasilkan
+          0 baris. Pada mode <em>AI saja</em>, Gemini memparsing langsung dengan
+          prompt Darwin Core yang sama. Semua baris AI diberi flag
+          <code>llm_unverified</code> dan wajib direview.
+        </p>
+
+        <h3>API key</h3>
+        <p>
+          Buat key gratis di
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.
+          Key dikirim langsung dari browser ke Google; server aplikasi tidak
+          pernah menerimanya. Centang “Ingat di perangkat ini” hanya jika
+          perangkat ini aman.
+        </p>
+
+        <h3>Batasan</h3>
+        <ul>
+          <li>PDF diekstrak di browser. Untuk hasil terbaik, unggah Markdown hasil konversi.</li>
+          <li>Kuota gratis Gemini punya batas permintaan per menit; paper besar dipecah per chunk.</li>
+          <li>Baris AI tidak boleh dianggap final. Selalu periksa kolom <code>qc_flags</code>.</li>
+        </ul>
+
+        <h3>Deploy</h3>
+        <p>
+          Vercel: hubungkan repo, framework “Other”, output <code>web/</code>.
+          GitHub Pages: workflow sudah disertakan; isi <code>apiBase</code> di
+          <code>web/config.js</code> bila ingin parser Python aktif, atau
+          biarkan kosong untuk mode AI-only.
+        </p>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

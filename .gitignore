@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-1/
+.venv-marker/
+.tools/
+.pytest_cache/
+.streamlit/secrets.toml
+.vercel/
+data/llm_cache/
+*.egg-info/
+build/
+dist/
+
+# Paper PDFs are large and not needed to build/deploy the app.
+data/*.pdf
+
+# Legacy experiments and notebooks are not part of the deployable app.
+withLLM/
+Unlimited_OCR_Google_Colab.ipynb
+
+# OS noise
+.DS_Store
+Thumbs.db

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "hulcr",
+    "title": "Hulcr & Cognato 2013 — Xyleborini of New Guinea",
+    "subtitle": "Taxonomic treatments · Examined material",
+    "file": "hulcr.md",
+    "adapter": "hulcr",
+    "variant": null,
+    "expected": 766,
+    "kb": 421.5
+  },
+  {
+    "id": "pfeiffer",
+    "title": "Pfeiffer 2011 — Formicidae of Borneo",
+    "subtitle": "Appendix 1 checklist",
+    "file": "pfeiffer.md",
+    "adapter": "pfeiffer",
+    "variant": "appendix",
+    "expected": 779,
+    "kb": 137.6
+  },
+  {
+    "id": "proszynski",
+    "title": "Prószyński 2010 — Salticidae",
+    "subtitle": "Species descriptions · Material examined",
+    "file": "proszynski.md",
+    "adapter": "proszynski",
+    "variant": null,
+    "expected": 61,
+    "kb": 139.0
+  }
+]
